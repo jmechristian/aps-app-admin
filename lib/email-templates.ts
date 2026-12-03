@@ -45,6 +45,8 @@ export type EmailTemplateDefinition = {
   eventIds: string[];
   /** When true, approving a registrant sends this template. */
   sendsOnApproval?: boolean;
+  /** Display name on the From line. APS stays the default when this is omitted. */
+  fromName?: string;
   /** When true, send pipeline loads latest stored temp credential. */
   requiresTempPassword?: boolean;
   defaultSubject: (ctx: { eventYear: string }) => string;
@@ -621,6 +623,7 @@ const spsApprovalTemplate: EmailTemplateBody = {
   description:
     'Southeastern Packaging Summit approval email. Same layout as the APS welcome email, with the SPS header and Clemson details.',
   sendsOnApproval: true,
+  fromName: 'Southeastern Packaging Summit',
   defaultSubject: () => 'Southeastern Packaging Summit 2027 - Welcome',
   renderHtml: async ({ recipient }) => {
     return render(

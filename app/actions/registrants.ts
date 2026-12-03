@@ -63,7 +63,7 @@ async function sendWelcomeEmailAndMarkSent(params: {
   }
 
   try {
-    const fromAddress = getSesFromAddress();
+    const fromAddress = getSesFromAddress(welcome.fromName);
     const eventYear = process.env.APS_EVENT_YEAR || '2026';
     const recipient: EmailTemplateRecipient = {
       id: params.registrant.id,

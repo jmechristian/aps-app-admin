@@ -10,7 +10,7 @@ import {
   deleteEmailCampaignSchedule,
   upsertEmailCampaignSchedule,
 } from '@/lib/email-scheduler';
-import { sendHtmlEmail } from '@/lib/ses';
+import { getSesFromAddress, sendHtmlEmail } from '@/lib/ses';
 import { applyEmailTracking } from '@/lib/email-tracking';
 import {
   fetchAddOnRequestsByAddOnId,
@@ -786,6 +786,7 @@ export async function sendTestEmail(params: {
     subject,
     html,
     text,
+    from: getSesFromAddress(template.fromName),
   });
 
   return {
@@ -1361,6 +1362,7 @@ export async function runEmailCampaign(campaignId: string): Promise<{
         subject,
         html,
         text,
+        from: getSesFromAddress(template.fromName),
       });
 
       try {

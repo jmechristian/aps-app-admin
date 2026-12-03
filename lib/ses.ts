@@ -3,14 +3,17 @@ import { SESClient, SendEmailCommand } from '@aws-sdk/client-ses';
 const DEFAULT_FROM_NAME = 'Automotive Packaging Summit';
 const DEFAULT_FROM_EMAIL = 'bianca@packagingschool.com';
 
-export function getSesFromAddress() {
+export function getSesFromAddress(fromName = DEFAULT_FROM_NAME) {
   const configured =
     process.env.APS_WELCOME_EMAIL_FROM ||
     process.env.APS_EMAIL_FROM ||
     DEFAULT_FROM_EMAIL;
 
-  if (configured.includes('<')) return configured;
-  return `"${DEFAULT_FROM_NAME}" <${configured}>`;
+  const email = configured.includes('<')
+    ? (configured.match(/<([^>]+)>/)?.[1] ?? DEFAULT_FROM_EMAIL)
+    : configured;
+  const safeName = fromName.replace(/"/g, '').trim() || DEFAULT_FROM_NAME;
+  return `"${safeName}" <${email.trim()}>`;
 }
 
 export function buildSesClient(): SESClient {
