@@ -3,6 +3,11 @@ export const APS_EVENT_ID =
   process.env.APS_EVENT_ID?.trim() ||
   'd00b35f5-c45b-42eb-b306-fa3dfeee0251';
 
+/** Southeastern Packaging Summit. */
+export const SPS_EVENT_ID =
+  process.env.SPS_EVENT_ID?.trim() ||
+  'fb11dcfe-2e7d-4aaf-bf94-ff912b2254a8';
+
 /** Label stored on the existing APS.year string. Event id remains the key. */
 export function isYearLabel(value: string) {
   return /^\d{4}$/.test(value.trim());

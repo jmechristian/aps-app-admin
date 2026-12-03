@@ -27,9 +27,12 @@ import {
   AdminSetUserPasswordCommand,
   CognitoIdentityProviderClient,
 } from '@aws-sdk/client-cognito-identity-provider';
-import { render } from '@react-email/render';
-import { WelcomeEmail } from '@/react-email-starter/emails/welcome-email';
-import { assertEmailTemplate, getEmailTemplate } from '@/lib/email-templates';
+import {
+  approvalTemplateForEvent,
+  assertEmailTemplate,
+  getEmailTemplate,
+  type EmailTemplateRecipient,
+} from '@/lib/email-templates';
 import { buildSesClient, getSesFromAddress, sendHtmlEmail } from '@/lib/ses';
 import { revalidatePath } from 'next/cache';
 import { createCipheriv, createDecipheriv, randomBytes } from 'crypto';
@@ -50,8 +53,8 @@ async function sendWelcomeEmailAndMarkSent(params: {
   eventId: string;
   jwt?: string | null;
 }): Promise<{ ok: boolean; message: string; skipped?: boolean }> {
-  const welcome = getEmailTemplate('welcome-email');
-  if (!welcome?.eventIds.includes(params.eventId)) {
+  const welcome = approvalTemplateForEvent(params.eventId);
+  if (!welcome) {
     return {
       ok: false,
       skipped: true,
@@ -61,31 +64,32 @@ async function sendWelcomeEmailAndMarkSent(params: {
 
   try {
     const fromAddress = getSesFromAddress();
-    const apsYear = process.env.APS_EVENT_YEAR || '2026';
-
-    const emailHtml = await render(
-      WelcomeEmail({
-        formData: {
-          firstName: params.registrant.firstName ?? '',
-          lastName: params.registrant.lastName ?? '',
-          email: params.registrant.email,
-          companyName: params.registrant.company?.name ?? '',
-          jobTitle: params.registrant.jobTitle ?? '',
-          phone: params.registrant.phone ?? '',
-          attendeeType: params.registrant.attendeeType ?? '',
-          billingAddress: {
-            street: params.registrant.billingAddressStreet ?? '',
-            city: params.registrant.billingAddressCity ?? '',
-            state: params.registrant.billingAddressState ?? '',
-            zip: params.registrant.billingAddressZip ?? '',
-          },
-          speedNetworking: Boolean(params.registrant.speedNetworking),
-        },
-        formDataId: params.registrant.id,
-        totalAmount: params.registrant.totalAmount ?? 0,
-        addOnsSelected: [],
-      }),
-    );
+    const eventYear = process.env.APS_EVENT_YEAR || '2026';
+    const recipient: EmailTemplateRecipient = {
+      id: params.registrant.id,
+      firstName: params.registrant.firstName,
+      lastName: params.registrant.lastName,
+      email: params.registrant.email,
+      phone: params.registrant.phone,
+      jobTitle: params.registrant.jobTitle,
+      attendeeType: params.registrant.attendeeType,
+      companyName: params.registrant.company?.name ?? null,
+      speedNetworking: params.registrant.speedNetworking,
+      totalAmount: params.registrant.totalAmount ?? 0,
+      billingAddressStreet: params.registrant.billingAddressStreet,
+      billingAddressCity: params.registrant.billingAddressCity,
+      billingAddressState: params.registrant.billingAddressState,
+      billingAddressZip: params.registrant.billingAddressZip,
+    };
+    const subject = welcome.defaultSubject({ eventYear });
+    const emailHtml = await welcome.renderHtml({
+      recipient,
+      eventYear,
+      subject,
+    });
+    const emailText =
+      welcome.renderText?.({ recipient, eventYear, subject }) ??
+      `${subject} ${params.registrant.email}`;
 
     const client = buildSesClient();
     await client.send(
@@ -100,12 +104,12 @@ async function sendWelcomeEmailAndMarkSent(params: {
             },
             Text: {
               Charset: 'UTF-8',
-              Data: `Welcome to Automotive Packaging Summit ${apsYear}. View your dashboard: https://www.autopacksummit.com/registrants/${params.registrant.id}`,
+              Data: emailText,
             },
           },
           Subject: {
             Charset: 'UTF-8',
-            Data: `Automotive Packaging Summit ${apsYear} - Welcome`,
+            Data: subject,
           },
         },
         Source: fromAddress,

@@ -9,7 +9,8 @@ import { AppGuideEmail } from '@/react-email-starter/emails/app-guide-email';
 import { AppSigninEmail } from '@/react-email-starter/emails/app-signin-email';
 import { ThankYouEmail } from '@/react-email-starter/emails/thank-you-email';
 import { PresentationsEmail } from '@/react-email-starter/emails/presentations-email';
-import { APS_EVENT_ID } from '@/lib/event-label';
+import { SpsApprovalEmail } from '@/react-email-starter/emails/sps-approval-email';
+import { APS_EVENT_ID, SPS_EVENT_ID } from '@/lib/event-label';
 
 export type EmailTemplateRecipient = {
   id: string;
@@ -42,6 +43,8 @@ export type EmailTemplateDefinition = {
   description?: string;
   /** Events that can send this template. Campaigns stay keyed by event id. */
   eventIds: string[];
+  /** When true, approving a registrant sends this template. */
+  sendsOnApproval?: boolean;
   /** When true, send pipeline loads latest stored temp credential. */
   requiresTempPassword?: boolean;
   defaultSubject: (ctx: { eventYear: string }) => string;
@@ -64,6 +67,7 @@ const welcomeTemplate: EmailTemplateBody = {
   key: 'welcome-email',
   label: 'Welcome email',
   description: 'Existing APS welcome / dashboard email sent on approval.',
+  sendsOnApproval: true,
   defaultSubject: ({ eventYear }) =>
     `Automotive Packaging Summit ${eventYear} - Welcome`,
   renderHtml: async ({ recipient }) => {
@@ -611,21 +615,66 @@ function ownedBy(
   );
 }
 
-const TEMPLATES: Record<string, EmailTemplateDefinition> = ownedBy(
-  [APS_EVENT_ID],
-  [
-    welcomeTemplate,
-    appAccessTemplate,
-    attendeeInfoTemplate,
-    tour1ConfirmedTemplate,
-    tour2ConfirmedTemplate,
-    tour2WaitlistTemplate,
-    appGuideTemplate,
-    appSigninTemplate,
-    thankYouTemplate,
-    presentationsTemplate,
-  ],
-);
+const spsApprovalTemplate: EmailTemplateBody = {
+  key: 'sps-approval-email',
+  label: 'Approval email',
+  description:
+    'Southeastern Packaging Summit approval email. Same layout as the APS welcome email, with the SPS header and Clemson details.',
+  sendsOnApproval: true,
+  defaultSubject: () => 'Southeastern Packaging Summit 2027 - Welcome',
+  renderHtml: async ({ recipient }) => {
+    return render(
+      SpsApprovalEmail({
+        firstName: recipient.firstName ?? '',
+        lastName: recipient.lastName ?? '',
+        email: recipient.email,
+        phone: recipient.phone ?? '',
+        company: recipient.companyName ?? '',
+        jobTitle: recipient.jobTitle ?? '',
+        attendeeType: recipient.attendeeType ?? '',
+        billingStreet: recipient.billingAddressStreet ?? '',
+        billingCity: recipient.billingAddressCity ?? '',
+        billingState: recipient.billingAddressState ?? '',
+        billingZip: recipient.billingAddressZip ?? '',
+        totalAmount: recipient.totalAmount ?? 0,
+        registrantId: recipient.id,
+      }),
+    );
+  },
+  renderText: ({ recipient }) => {
+    const name = recipient.firstName?.trim() || 'there';
+    return [
+      `${name}, your registration for the Southeastern Packaging Summit has been received and is APPROVED.`,
+      `View your dashboard: https://www.southeasternpacksummit.com/registrants/${recipient.id}`,
+      `Paid: $${recipient.totalAmount ?? 0}`,
+      'April 19–20, 2027 · Madren Conference Center, 230 Madren Center Drive, Clemson, SC 29634',
+      'Questions: info@packagingschool.com',
+    ].join('\n');
+  },
+};
+
+const TEMPLATES: Record<string, EmailTemplateDefinition> = {
+  ...ownedBy(
+    [APS_EVENT_ID],
+    [
+      welcomeTemplate,
+      appAccessTemplate,
+      attendeeInfoTemplate,
+      tour1ConfirmedTemplate,
+      tour2ConfirmedTemplate,
+      tour2WaitlistTemplate,
+      appGuideTemplate,
+      appSigninTemplate,
+      thankYouTemplate,
+      presentationsTemplate,
+    ],
+  ),
+  ...ownedBy([SPS_EVENT_ID], [spsApprovalTemplate]),
+};
+
+export function approvalTemplateForEvent(eventId: string) {
+  return listEmailTemplates(eventId).find((template) => template.sendsOnApproval);
+}
 
 export function listEmailTemplates(eventId?: string): EmailTemplateDefinition[] {
   const templates = Object.values(TEMPLATES);
