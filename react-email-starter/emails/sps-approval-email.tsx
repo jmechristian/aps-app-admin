@@ -102,17 +102,55 @@ export function SpsApprovalEmail({
 
   return (
     <Html>
-      <Head />
+      <Head>
+        <meta name='color-scheme' content='light dark' />
+        <meta name='supported-color-schemes' content='light dark' />
+        <style>{`
+          :root { color-scheme: light dark; supported-color-schemes: light dark; }
+          @media (prefers-color-scheme: dark) {
+            .sps-paper, .sps-paper > tbody > tr > td { background-color: #ffffff !important; }
+            .sps-paper p, .sps-paper a, .sps-paper span { color: #111827 !important; -webkit-text-fill-color: #111827 !important; }
+            p.sps-muted, .sps-muted { color: #4b5563 !important; -webkit-text-fill-color: #4b5563 !important; }
+            .sps-card, .sps-card > tbody > tr > td { background-color: #f3f4f6 !important; }
+            .sps-header, .sps-paid { background-color: #071e36 !important; }
+            .sps-footer { background-color: #15345e !important; }
+            .sps-header p, .sps-header span,
+            .sps-footer p, .sps-footer span,
+            .sps-paid p, .sps-paid span,
+            p.sps-on-dark {
+              color: #ffffff !important;
+              -webkit-text-fill-color: #ffffff !important;
+            }
+            p.sps-gold, a.sps-gold, .sps-header a.sps-gold, .sps-footer a.sps-gold {
+              color: #f4aa00 !important;
+              -webkit-text-fill-color: #f4aa00 !important;
+            }
+            a.sps-btn, a.sps-btn span { color: #ffffff !important; -webkit-text-fill-color: #ffffff !important; }
+            a.sps-btn-orange { background-color: #e54926 !important; }
+            a.sps-btn-navy { background-color: #15345e !important; }
+            a.sps-btn-deep { background-color: #071e36 !important; }
+          }
+          [data-ogsc] .sps-paper p { color: #111827 !important; }
+          [data-ogsc] p.sps-on-dark, [data-ogsc] .sps-header p, [data-ogsc] .sps-footer p, [data-ogsc] .sps-paid p { color: #ffffff !important; }
+          [data-ogsc] a.sps-gold, [data-ogsc] p.sps-gold { color: #f4aa00 !important; }
+          [data-ogsb] .sps-paper, [data-ogsb] .sps-paper > tbody > tr > td { background-color: #ffffff !important; }
+          [data-ogsb] .sps-card, [data-ogsb] .sps-card > tbody > tr > td { background-color: #f3f4f6 !important; }
+          [data-ogsb] .sps-header, [data-ogsb] .sps-paid { background-color: #071e36 !important; }
+          [data-ogsb] .sps-footer { background-color: #15345e !important; }
+        `}</style>
+      </Head>
       <Preview>
         {`${firstName}, your registration for the Southeastern Packaging Summit has been APPROVED.`}
       </Preview>
-      <Body style={{ margin: 0, padding: 0, backgroundColor: GRAY_BG, ...font }}>
+      <Body className='sps-paper' style={{ margin: 0, padding: 0, backgroundColor: GRAY_BG, color: DARK, ...font }}>
         <Container
+          className='sps-paper'
           style={{
             maxWidth: '600px',
             width: '100%',
             margin: '0 auto',
             backgroundColor: '#ffffff',
+            color: DARK,
             ...font,
           }}
         >
@@ -135,6 +173,8 @@ export function SpsApprovalEmail({
             &nbsp;
           </Section>
           <Section
+            className='sps-header'
+            bgcolor='#071e36'
             style={{
               backgroundColor: DEEP,
               backgroundImage: `url(${HEADER_BG})`,
@@ -153,6 +193,7 @@ export function SpsApprovalEmail({
               style={{ display: 'block', margin: '0 auto 16px' }}
             />
             <Text
+              className='sps-gold'
               style={{
                 margin: '0 0 10px',
                 fontSize: '12px',
@@ -166,6 +207,7 @@ export function SpsApprovalEmail({
               The Packaging School
             </Text>
             <Text
+              className='sps-on-dark'
               style={{
                 margin: '0 0 12px',
                 fontSize: '30px',
@@ -180,11 +222,12 @@ export function SpsApprovalEmail({
               Packaging Summit
             </Text>
             <Text
+              className='sps-on-dark'
               style={{
                 margin: 0,
                 fontSize: '14px',
                 lineHeight: '1.5',
-                color: 'rgba(255,255,255,0.82)',
+                color: '#ffffff',
                 ...font,
               }}
             >
@@ -231,6 +274,7 @@ export function SpsApprovalEmail({
             </Text>
             <Button
               href={dashboardUrl}
+              className='sps-btn sps-btn-orange'
               style={{
                 backgroundColor: ORANGE,
                 color: '#ffffff',
@@ -300,6 +344,7 @@ export function SpsApprovalEmail({
 
             <Section style={{ marginTop: '20px' }}>
               <Section
+                className='sps-card'
                 style={{
                   backgroundColor: GRAY_BG,
                   borderRadius: '6px 6px 0 0',
@@ -349,6 +394,8 @@ export function SpsApprovalEmail({
                 </Row>
               </Section>
               <Section
+                className='sps-paid'
+                bgcolor='#071e36'
                 style={{
                   backgroundColor: DEEP,
                   borderRadius: '0 0 6px 6px',
@@ -357,12 +404,12 @@ export function SpsApprovalEmail({
               >
                 <Row>
                   <Column style={{ width: '50%' }}>
-                    <Text style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', margin: 0, ...font }}>
+                    <Text className='sps-on-dark' style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', margin: 0, ...font }}>
                       Paid
                     </Text>
                   </Column>
                   <Column style={{ width: '50%', textAlign: 'right' as const }}>
-                    <Text style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', margin: 0, ...font }}>
+                    <Text className='sps-on-dark' style={{ fontSize: '14px', fontWeight: 700, color: '#ffffff', margin: 0, ...font }}>
                       {money(totalAmount)}
                     </Text>
                   </Column>
@@ -373,6 +420,7 @@ export function SpsApprovalEmail({
             <Section style={{ textAlign: 'center' as const, padding: '20px 0 0' }}>
               <Button
                 href={dashboardUrl}
+                className='sps-btn sps-btn-navy'
                 style={{
                   backgroundColor: NAVY,
                   color: '#ffffff',
@@ -407,6 +455,7 @@ export function SpsApprovalEmail({
               Event Details &amp; Agenda
             </Text>
             <Section
+              className='sps-card'
               style={{
                 backgroundColor: GRAY_BG,
                 borderRadius: '8px',
@@ -466,6 +515,7 @@ export function SpsApprovalEmail({
             <Section style={{ textAlign: 'center' as const, padding: '16px 0 0' }}>
               <Button
                 href={`${SITE}/agenda`}
+                className='sps-btn sps-btn-deep'
                 style={{
                   backgroundColor: DEEP,
                   color: '#ffffff',
@@ -517,6 +567,7 @@ export function SpsApprovalEmail({
                 </Text>
                 <Button
                   href={`${SITE}/travel`}
+                  className='sps-btn sps-btn-navy'
                   style={{
                     backgroundColor: NAVY,
                     color: '#ffffff',
@@ -542,6 +593,7 @@ export function SpsApprovalEmail({
                 </Text>
                 <Button
                   href={dashboardUrl}
+                  className='sps-btn sps-btn-navy'
                   style={{
                     backgroundColor: NAVY,
                     color: '#ffffff',
@@ -574,6 +626,8 @@ export function SpsApprovalEmail({
           </Section>
 
           <Section
+            className='sps-footer'
+            bgcolor='#15345e'
             style={{
               backgroundColor: NAVY,
               padding: '32px',
@@ -581,19 +635,19 @@ export function SpsApprovalEmail({
               textAlign: 'center' as const,
             }}
           >
-            <Text style={{ fontSize: '22px', fontWeight: 700, color: '#ffffff', margin: '0 0 12px', ...font }}>
+            <Text className='sps-on-dark' style={{ fontSize: '22px', fontWeight: 700, color: '#ffffff', margin: '0 0 12px', ...font }}>
               We&apos;ll see you in Clemson.
             </Text>
-            <Text style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', margin: '0 0 4px', lineHeight: '1.6', ...font }}>
+            <Text className='sps-on-dark' style={{ fontSize: '13px', color: '#ffffff', margin: '0 0 4px', lineHeight: '1.6', ...font }}>
               For event details, open your{' '}
-              <Link href={dashboardUrl} style={{ color: GOLD, fontWeight: 700, textDecoration: 'underline' }}>
+              <Link className='sps-gold' href={dashboardUrl} style={{ color: GOLD, fontWeight: 700, textDecoration: 'underline' }}>
                 registrant dashboard
               </Link>
               .
             </Text>
-            <Text style={{ fontSize: '13px', color: 'rgba(255,255,255,0.85)', margin: 0, lineHeight: '1.6', ...font }}>
+            <Text className='sps-on-dark' style={{ fontSize: '13px', color: '#ffffff', margin: 0, lineHeight: '1.6', ...font }}>
               Questions? Contact{' '}
-              <Link href={`mailto:${CONTACT_EMAIL}`} style={{ color: GOLD, fontWeight: 700, textDecoration: 'underline' }}>
+              <Link className='sps-gold' href={`mailto:${CONTACT_EMAIL}`} style={{ color: GOLD, fontWeight: 700, textDecoration: 'underline' }}>
                 {CONTACT_EMAIL}
               </Link>
               .
